@@ -1,0 +1,403 @@
+---
+title: "Applying a beta binomial model to a personality test"
+output:
+  rmarkdown::html_vignette:
+    math_method: mathml
+vignette: >
+  %\VignetteIndexEntry{Applying a beta binomial model to a personality test}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.2,
+  fig.align = "center",
+  out.width = "100%",
+  dpi = 96
+)
+library(strongtrue)
+```
+
+## Purpose
+
+Strong true score models were developed for tests of *maximum performance*:
+tests in which each item has a right answer and the examinee is asked to do
+their best, such as achievement tests in education or ability tests.
+Personality questionnaires, in contrast, are tests of *typical performance*:
+they ask how a person usually feels or behaves, and their items have no
+correct answer (Cronbach, 1990). Yet when each item has a keyed response, the
+scale score is the number of keyed responses and has the same structure as a
+number-correct score: a count of dichotomous events out of a fixed number of
+items. The models can then be applied without change, although this use is
+much less common than with ability and achievement tests.
+
+As an example, Gempp and Chesta (2007) fitted Lord's four-parameter beta
+compound binomial model to the scores of four scales of the Chilean
+adaptation of the EPQ-R (Extraversion, Neuroticism, Psychoticism and Lie),
+separately for men and women, and computed conditional standard errors of
+measurement (CSEM) on the scale-score metric. An interesting feature of that
+study is that it did not use the original item responses: the analysis was
+based on the score frequency distributions and the reliability coefficients
+reported in the Chilean standardization (Kaplan & Liberman, 1992). This is one of the main practical advantages of beta
+binomial models. They do not require the original data, and they can be
+applied to the frequency distributions published in test manuals, norm tables
+and research reports.
+
+This vignette repeats the analysis with `strongtrue` for the eight
+scale-by-sex cases, compares the results with the values of the 2007 analysis
+(the author's own output files), and then goes beyond it with bootstrap
+intervals for the CSEM and classification indices. The inputs are the data sets
+`epqr` (score frequencies, number of items and reliability coefficient of each
+case) and `epqr_scale` (raw-to-scale conversion of the new form).
+
+## Fitting the eight cases
+
+Lord's $k$ is obtained from the (two-decimal) reliability coefficient used in
+the original analysis. The scale-score SEM and reliability use the conversion
+table of the new form.
+
+```{r fit-all}
+cases <- attr(epqr, "cases")
+fits <- list()
+res <- do.call(rbind, lapply(seq_len(nrow(cases)), function(i) {
+  s <- cases$scale[i]; g <- cases$sex[i]
+  d <- epqr[epqr$scale == s & epqr$sex == g, c("score", "freq")]
+  fit <- stst_fit(d, n_items = cases$n_items[i],
+                  reliability = cases$reliability[i])
+  tab <- epqr_scale[epqr_scale$scale == s & epqr_scale$sex == g &
+                    epqr_scale$form == "new", ]
+  rel <- reliability(fit, scale = tab)
+  fits[[paste(s, g)]] <<- list(fit = fit, tab = tab)
+  p <- fit$params
+  data.frame(scale = s, sex = g, n_items = cases$n_items[i],
+             k = p[["k"]], alpha = p[["alpha"]], beta = p[["beta"]],
+             lower = p[["l"]], upper = p[["u"]],
+             chisq = fit$gof$pearson[["chisq"]], df = fit$gof$pearson[["df"]],
+             sem = rel$scale$sem, rel = rel$scale$reliability)
+}))
+rownames(res) <- NULL
+```
+
+```{r table}
+knitr::kable(res, digits = c(0, 0, 0, 3, 3, 3, 3, 3, 2, 0, 3, 3),
+             caption = "Parameters, Pearson chi-square and scale-score SEM and reliability (strongtrue).")
+```
+
+The number of moments fitted was four in the cases in which both limits are
+estimated and three when a limit falls on the boundary (lower limit 0).
+
+```{r moments}
+sapply(fits, function(z) z$fit$fit_rule[[1]])
+```
+
+## Agreement with the 2007 values
+
+The reference values below were copied from the output files of the 2007
+analysis, as archived by the author (parameters and Pearson chi-square from the
+"New Form" output; SEM and reliability of the scale scores from the scale-score
+analysis).
+
+```{r reference}
+ref <- data.frame(
+  scale = c("Extraversion", "Extraversion", "Neuroticism", "Neuroticism", "Psychoticism", "Psychoticism", "Lie", "Lie"),
+  sex = c("M", "F", "M", "F", "M", "F", "M", "F"),
+  k = c(1.16897, 1.16884, 1.00398, 1.17579, 0.93954, 0.85279, 0.99537, 3.05467),
+  alpha = c(1.77399, 4.511907, 1.201906, 1.991615, 0.42734, 0.808765, 3.244292, 4.41256),
+  beta = c(1.215188, 2.511488, 1.556232, 1.326226, 1.30936, 3.744635, 2.210821, 3.61014),
+  lower = c(0.258876, 0.0, 0.032999, 0.0, 0.063746, 0.07274, 0.0, 0.0),
+  upper = c(0.856975, 0.919213, 0.900828, 0.942589, 0.60502, 0.796278, 0.936045, 0.983784),
+  chisq = c(28.4357, 25.9215, 27.6947, 15.8824, 36.3654, 43.3891, 21.61, 10.8487),
+  sem = c(3.651254, 3.201836, 2.882282, 2.865388, 3.22446, 3.18022, 3.187265, 2.869913),
+  rel = c(0.71977, 0.740015, 0.870071, 0.87, 0.830024, 0.760045, 0.78, 0.779783)
+)
+```
+
+```{r compare}
+vars <- c("k", "alpha", "beta", "lower", "upper", "chisq", "sem", "rel")
+stopifnot(all(res$scale == ref$scale), all(res$sex == ref$sex))
+diffs <- abs(res[vars] - ref[vars])
+out <- cbind(res[c("scale", "sex")], signif(diffs, 2))
+knitr::kable(out, caption = "Absolute differences, strongtrue minus 2007 values.")
+```
+
+Parameters agree to the printing precision of the 2007 files, and so do the
+chi-square statistics. The scale-score SEM and reliability agree to about
+$10^{-5}$ or better in seven cases. The exception is Psychoticism (men), where
+$\alpha = 0.43 < 1$ makes the true-score density unbounded at its lower limit
+and numerical integration is hard: the 2007 output itself reports a total
+density of 0.99967 (an integration error of $3 \times 10^{-4}$) for this case.
+`reliability()` integrates with a Gauss-Jacobi rule for the beta distribution,
+which is accurate for $\alpha < 1$, and its SEM differs from the 2007 value by
+$2 \times 10^{-4}$.
+
+```{r maxdiff}
+signif(apply(diffs[res$scale != "Psychoticism" | res$sex != "M", ], 2, max), 2)
+```
+
+## Fit of the model
+
+Before using a fitted model to compute measurement errors, it is worth
+checking that it reproduces the observed scores. For Extraversion (men) the
+fitted frequencies follow the observed ones closely, and the Pearson statistic
+does not reject the model.
+
+```{r fit-ext}
+z <- fits[["Extraversion M"]]
+z$fit
+```
+
+```{r plot-fit, fig.height = 3.6, fig.cap = "Figure 1. Left: observed (grey bars) and fitted (line) frequencies, Extraversion (men). Right: fitted four-parameter beta density of the true proportion-correct score.", fig.alt = "Two panels: bars of observed frequencies closely followed by a fitted line, and a unimodal beta density between two dotted vertical limits."}
+plot(z$fit)
+```
+
+## Conditional SEM of one scale
+
+`csem()` computes the CSEM given the true score (or given the observed score)
+on the raw-score metric and, with a conversion table, on the scale-score
+metric. Here it is evaluated on a grid of true scores, on the $T$-score scale
+of the Chilean norms.
+
+```{r csem}
+tau <- seq(0, 1, length.out = 201)
+cs <- csem(z$fit, scale = z$tab, tau = tau)
+cs[cs$tau %in% c(0.3, 0.5, 0.7), c("tau", "csem_raw", "csem_scale")]
+```
+
+The overall SEM of the scale scores is the square root of the average
+conditional error variance over the true-score distribution, which
+`reliability()` returns together with the reliability of the scale scores:
+
+```{r sem}
+rel_ext <- reliability(z$fit, scale = z$tab)
+rel_ext
+sem_ext <- rel_ext$scale$sem
+```
+
+The CSEM object has a `plot()` method. Figure 2 adds the overall SEM as a
+horizontal line. The figure is drawn this way to reproduce one of the results
+of Gempp and Chesta (2007), the comparison of the conditional errors with the
+single SEM of classical test theory.
+
+```{r csem-plot, fig.cap = "Figure 2. Scale-score CSEM given the true proportion-correct score, Extraversion (men), and the overall scale-score SEM (dashed line).", fig.alt = "An inverted-U curve of conditional standard errors that is zero at both ends of the true-score range, with a horizontal dashed line at the overall SEM of about 3.65."}
+plot(cs)
+abline(h = sem_ext, lty = 2, col = "#D55E00")
+legend("bottom", legend = c("Conditional SEM", "Overall SEM"),
+       col = c("#0072B2", "#D55E00"), lty = c(1, 2), lwd = c(2, 1),
+       bty = "n")
+```
+
+## Confidence intervals for the CSEM
+
+The 2007 analysis reported the CSEM as fixed numbers. But a CSEM is itself an
+estimate: it depends on parameters fitted to a sample, and another sample
+would give a somewhat different curve. Unlike the 2007 analysis, `strongtrue`
+can quantify this uncertainty. With `se = "boot"`, `csem()` refits the model to
+bootstrap samples of the score distribution and returns standard errors and
+percentile intervals, which `plot()` draws as a band. Here the CSEM is
+evaluated at each observed score (100 replicates to keep the vignette fast;
+use 1,000 or more in practice).
+
+```{r csem-boot, fig.cap = "Figure 3. Scale-score CSEM given the observed score, Extraversion (men), with 95% parametric bootstrap percentile intervals (shaded band, 100 replicates).", fig.alt = "A curve of conditional standard errors across the raw scores, surrounded by a shaded band that is narrow in the middle and widens at the extreme scores."}
+cb <- csem(z$fit, scale = z$tab, at = "observed", se = "boot", R = 100,
+           seed = 1)
+round(cb[cb$x %in% c(5, 10, 15, 20),
+         c("x", "csem_scale", "se_csem_scale", "lower_csem_scale",
+           "upper_csem_scale")], 2)
+plot(cb)
+```
+
+The intervals are narrow in the middle of the scale, where most men score,
+and wider at the extremes, where few observations inform the fit.
+
+These intervals describe the sampling error of the fitted model with the
+reliability taken as known. The 2007 analysis used published reliabilities
+rounded to two decimals, and the bootstrap holds them fixed. A simple
+sensitivity analysis refits the model with nearby values:
+
+```{r sensitivity}
+d_ext <- epqr[epqr$scale == "Extraversion" & epqr$sex == "M",
+              c("score", "freq")]
+sapply(c(0.69, 0.72, 0.75), function(r) {
+  f <- stst_fit(d_ext, n_items = 23, reliability = r)
+  cs_r <- csem(f, scale = z$tab, at = "observed")
+  c(rho = r, k = unname(coef(f)["k"]),
+    SEM_T = reliability(f, scale = z$tab)$scale$sem,
+    CSEM_T_x14 = cs_r$csem_scale[cs_r$x == 14])
+})
+```
+
+A difference of .03 in the reliability moves the scale-score SEM by about
+0.2 $T$ points, more than the bootstrap standard errors of the CSEM in the
+middle of the scale. With aggregated data, the choice of the reliability
+coefficient can matter more than the sampling error of the fit.
+
+## The CSEM and a person's true score
+
+The CSEM given the observed score describes how much the scores of men with
+that score would vary over repeated administrations. It is not, by itself, an
+interval for a person's true score. That question is answered by the
+posterior distribution of the true score given the observed score, which
+`true_score()` returns, here on the $T$-score scale (see *Measurement error
+and true-score uncertainty* in the vignette *Strong true score theory with
+strongtrue*).
+
+```{r true-score}
+xs <- c(3, 8, 14, 20, 23)
+ts <- true_score(z$fit, x = xs, scale = z$tab)
+round(data.frame(x = xs,
+                 T_reported = z$tab$scale_score[match(xs, z$tab$raw)],
+                 CSEM_T = cb$csem_scale[match(xs, cb$x)],
+                 T_true_mean = ts$scale_mean, T_true_sd = ts$scale_sd,
+                 lower = ts$scale_lower, upper = ts$scale_upper), 1)
+```
+
+In the middle of the scale the reported $T$ score and the posterior mean
+agree, and the posterior SD is close to the CSEM. At the extremes they part.
+The posterior mean is pulled toward the mean of the group, and the posterior
+SD is smaller than the CSEM, because few men have true scores that extreme.
+A band of $\pm 1.96$ CSEM around the reported score answers the question
+"how much could this score change on retesting?". The posterior interval
+answers "where is this man's true score likely to be?", under the
+assumption that he comes from the normative population.
+
+## Classification with a personality scale
+
+Personality scales are often interpreted with cut scores, for instance to flag
+high scorers for further assessment. The concepts of classification accuracy
+and consistency, and the Hanson-Brennan and Livingston-Lewis procedures, are
+explained in the vignette *An educational test: ACT Mathematics*. This section
+applies them to a personality scale.
+
+### One cut score
+
+Suppose a user flags men with a Neuroticism score of $T \ge 60$, one standard
+deviation above the normative mean. In the conversion table this corresponds
+to a raw score of 18 or more out of 24.
+
+```{r neu}
+zn <- fits[["Neuroticism M"]]
+cut60 <- min(zn$tab$raw[zn$tab$scale_score >= 60])
+cut60
+cl <- classify(zn$fit, cuts = cut60)
+cl
+```
+
+`cl$overall` collects the indices: accuracy, false positive and false negative
+rates, consistency, chance consistency and Cohen's kappa.
+
+```{r overall}
+round(cl$overall, 3)
+```
+
+Accuracy is high (.94), but kappa is modest (.58): with a cut in the upper
+tail, about 88% of the men are in the lower category, so chance agreement is
+already high. Most errors are false positives, men flagged whose true score is
+below the cut.
+
+### Two cut scores
+
+With several cuts the categories are ordered. Here the scale is divided into
+low ($T < 40$), average and high ($T \ge 60$) scores; `by_cut` gives the
+indices of each cut taken singly.
+
+```{r multi-cut}
+cut40 <- min(zn$tab$raw[zn$tab$scale_score >= 40])
+cl3 <- classify(zn$fit, cuts = c(cut40, cut60))
+round(cl3$overall, 3)
+cl3$by_cut
+```
+
+### Conditional indices
+
+With `conditional = TRUE` the accuracy and consistency are also given by
+observed score (using the posterior of the true score) and by true score.
+
+```{r conditional, fig.height = 3.6, fig.cap = "Figure 4. Conditional accuracy and consistency for Neuroticism (men), cut at T = 60 (raw score 18). Left: by observed score. Right: by true proportion-correct score. Dotted lines mark the cut.", fig.alt = "Two panels in which accuracy and consistency are close to one far from the cut score and drop to a minimum near it."}
+clc <- classify(zn$fit, cuts = cut60, conditional = TRUE)
+op <- par(mfrow = c(1, 2))
+with(clc$conditional$by_score, {
+  plot(x, accuracy, type = "b", pch = 16, ylim = c(0, 1), col = "#0072B2",
+       xlab = "Observed score", ylab = "Index")
+  lines(x, consistency, type = "b", pch = 1, col = "#D55E00")
+  abline(v = cut60 - 0.5, lty = 3)
+  legend("bottomleft", c("Accuracy", "Consistency"), pch = c(16, 1),
+         col = c("#0072B2", "#D55E00"), lty = 1, bty = "n")
+})
+with(clc$conditional$by_tau, {
+  plot(tau, accuracy, type = "l", lwd = 2, ylim = c(0, 1), col = "#0072B2",
+       xlab = expression(tau), ylab = "Index")
+  lines(tau, consistency, lty = 2, lwd = 2, col = "#D55E00")
+  abline(v = cut60 / 24, lty = 3)
+})
+par(op)
+```
+
+Men who score exactly at or just above the cut are the ones most likely to be
+misclassified: many of them have a true score below it.
+
+### Livingston and Lewis procedure
+
+`classify_ll()` takes the reported scores and their reliability. Here the raw
+scores are used as reported scores, so `min = 0` and `max = 24`.
+
+```{r ll}
+neu <- epqr[epqr$scale == "Neuroticism" & epqr$sex == "M", c("score", "freq")]
+ll <- classify_ll(rep(neu$score, neu$freq), reliability = 0.87, cuts = cut60,
+                  min = 0, max = 24)
+round(ll$overall, 3)
+```
+
+### Sampling variability
+
+As with the CSEM, the classification indices are estimates. Any function of
+the fit can be bootstrapped with `stst_boot()`; a small example with 100
+parametric replicates follows.
+
+```{r boot}
+b <- stst_boot(zn$fit, R = 100, seed = 1,
+               statistic = function(f)
+                 classify(f, cuts = cut60)$overall[c("accuracy", "consistency",
+                                                      "kappa")])
+confint(b)
+```
+
+The bootstrap holds the reliability (.87) fixed. The indices also depend on
+it, through Lord's $k$:
+
+```{r sensitivity-classify}
+sapply(c(0.84, 0.87, 0.90), function(r) {
+  f <- stst_fit(neu, n_items = 24, reliability = r)
+  c(rho = r, k = unname(coef(f)["k"]),
+    classify(f, cuts = cut60)$overall[c("accuracy", "consistency", "kappa")])
+})
+```
+
+Over this range kappa moves by about as much as the width of its bootstrap
+interval: with a reliability rounded to two decimals, this source of
+uncertainty is comparable to the sampling error of the fit.
+
+## References
+
+Cronbach, L. J. (1990). *Essentials of psychological testing* (5th ed.).
+Harper & Row.
+
+Gempp, R., & Chesta, S. (2007). Errores estándar de medida condicionales para
+las normas metropolitanas de la adaptación chilena del EPQ-R: Aplicación de un
+modelo binomial a un test de personalidad. *Terapia Psicológica, 25*(1), 51-62.
+
+Hanson, B. A., & Brennan, R. L. (1990). An investigation of classification
+consistency indexes estimated under alternative strong true score models.
+*Journal of Educational Measurement, 27*, 345-359.
+
+Kaplan, M., & Liberman, L. (1992). *Estandarización del Test EPQ-R (Eysenck
+Personality Questionnaire, Revised version) adaptación Bustos-Meneses 1991, a
+la población urbana adulta del área metropolitana de Chile* [Unpublished
+licentiate thesis]. Escuela de Psicología, Universidad Diego Portales.
+
+Livingston, S. A., & Lewis, C. (1995). Estimating the consistency and accuracy
+of classifications based on test scores. *Journal of Educational Measurement,
+32*, 179-197.

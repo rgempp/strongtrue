@@ -1,0 +1,107 @@
+url: https://gempp.cl/strongtrue/
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  math-rendering: katex
+  bslib:
+    pkgdown-nav-height: 70px
+
+navbar:
+  title: strongtrue
+  left:
+    - icon: fa-home fa-lg
+      aria-label: Home
+      href: index.html
+    - text: Reference
+      href: reference/index.html
+    - text: Vignettes
+      menu:
+        - text: Strong true score theory with strongtrue
+          href: articles/strongtrue.html
+        - text: "An educational test: ACT Mathematics"
+          href: articles/act-math.html
+        - text: Applying a beta binomial model to a personality test
+          href: articles/epqr-replication.html
+    - text: News
+      href: news/index.html
+  right:
+    - icon: fa-github fa-lg
+      aria-label: GitHub
+      href: https://github.com/rgempp/strongtrue
+
+reference:
+  - title: Fitting
+    desc: >
+      Fit the 2PB, 4PB and 4PCB models by the method of moments or maximum
+      likelihood, and compute Lord's k.
+    contents:
+      - stst_fit
+      - lord_k
+
+  - title: Diagnostics of Lord's k
+    desc: >
+      Negative probabilities of Lord's two-term approximation and the
+      profile likelihood of the 4PCB model over fixed values of k.
+    contents:
+      - lord_check
+      - profile_k
+
+  - title: S3 methods and inference
+    desc: >
+      Printing, plotting, fitted values, goodness of fit, Wald intervals,
+      likelihood-ratio comparison and simulation.
+    contents:
+      - stst_fit-methods
+      - stst_fit-inference
+      - predict.stst_fit
+
+  - title: Measurement error and true scores
+    desc: >
+      Conditional standard errors of measurement on raw and scale scores,
+      reliability, posterior true scores and changes in test length.
+    contents:
+      - csem
+      - plot.stst_csem
+      - reliability
+      - true_score
+      - lengthen
+
+  - title: Classification
+    desc: >
+      Classification consistency and accuracy by the Hanson and Brennan and
+      the Livingston and Lewis procedures.
+    contents:
+      - classify
+
+  - title: Bootstrap
+    desc: >
+      Parametric and nonparametric bootstrap of any quantity derived from a
+      fitted model.
+    contents:
+      - stst_boot
+
+  - title: Distributions
+    desc: >
+      Four-parameter beta, beta binomial and beta compound binomial
+      distributions.
+    contents:
+      - beta4
+      - dbetacbinom
+      - dcbinom2
+
+  - title: Datasets
+    desc: >
+      EPQ-R score distributions and scale-score conversion tables of Gempp
+      and Chesta (2007).
+    contents:
+      - epqr
+      - epqr_scale
+
+  - title: Package
+    contents:
+      - strongtrue-package
+
+authors:
+  René Gempp:
+    href: https://gempp.cl
