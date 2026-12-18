@@ -1,4 +1,4 @@
-# strongtrue 0.1.0
+# strongtrue 1.0.0
 
 First release (intended for CRAN). Summary of the features (details of the
 development phases below):

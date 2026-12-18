@@ -1,7 +1,7 @@
 Package: strongtrue
 Type: Package
 Title: Strong True Score Models for Test Scores
-Version: 0.1.0
+Version: 1.0.0
 Authors@R: 
     person("René", "Gempp", , "rene.gempp@udp.cl", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-0427-6894"))

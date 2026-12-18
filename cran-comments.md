@@ -1,6 +1,6 @@
 ## Release summary
 
-First release of `strongtrue` (0.1.0).
+First release of `strongtrue` (1.0.0).
 
 ## Test environments
 
