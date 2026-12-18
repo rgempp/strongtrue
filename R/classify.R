@@ -176,7 +176,10 @@
 }
 
 .kappa <- function(p, pchance) {
-  if (is.finite(pchance) && pchance < 1) (p - pchance) / (1 - pchance)
+  # chance agreement numerically equal to 1 (e.g., a cut that puts everyone
+  # in one category): kappa is undefined
+  if (is.finite(pchance) && pchance < 1 - sqrt(.Machine$double.eps))
+    (p - pchance) / (1 - pchance)
   else NA_real_
 }
 
