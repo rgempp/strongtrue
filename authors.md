@@ -11,11 +11,11 @@ Source:
 [`inst/CITATION`](https://github.com/rgempp/strongtrue/blob/main/inst/CITATION)
 
 Gempp, R. (2026). strongtrue: Strong True Score Models for Test Scores.
-R package version 0.1.0.
+R package version 1.0.0.
 
     @Manual{,
       title = {strongtrue: Strong True Score Models for Test Scores},
       author = {René Gempp},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 1.0.0},
     }
