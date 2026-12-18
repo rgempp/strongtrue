@@ -1,24 +1,24 @@
 ## Release summary
 
-First release of `strongtrue` (1.0.0).
+This is the first submission of `strongtrue` (1.0.0).
 
 ## Test environments
 
-* TODO: local (OS, R version), R CMD check --as-cran
-* TODO: win-builder (R-devel, R-release)
-* TODO: GitHub Actions (ubuntu, macOS, windows) once the repository exists
-* Local Linux check with R 4.3.3 and without network access;
-  `betafunctions` and `emreliability` (Suggests) were not installed.
+* Local: Windows 11 x64, R 4.6.2 (`R CMD check --as-cran`).
+* win-builder: R-devel (2026-12-17 r91109) and R-release (4.6.2).
+* GitHub Actions: ubuntu-latest (R-devel, R-release, R-oldrel-1),
+  windows-latest (R-release) and macos-latest (R-release).
 
 ## R CMD check results
 
-TODO: paste the final output of `R CMD check --as-cran` here.
+0 errors | 0 warnings | 1 note
+
+* This is a new submission.
 
 ## Notes for the CRAN team
 
-* The `URL` and `BugReports` fields are not set because the repository does
-  not exist yet.
-  TODO: add `URL: https://github.com/OWNER/strongtrue` and
-  `BugReports: https://github.com/OWNER/strongtrue/issues` to DESCRIPTION
-  (replace `OWNER`), and the same in the README installation line.
-* Data: `epqr` and `epqr_scale` are the author's own analysis files.
+* The `epqr` and `epqr_scale` datasets are aggregated score frequency
+  distributions and conversion tables from the author's own published study
+  (Gempp & Chesta, 2007); they contain no individual records.
+* Examples that take more than a few seconds (`profile_k()`) are wrapped in
+  `\donttest{}`.
