@@ -97,20 +97,6 @@
 <p>See the vignettes: <code><a href="articles/strongtrue.html">vignette("strongtrue")</a></code> introduces the models, fitting methods and functions; <code><a href="articles/act-math.html">vignette("act-math")</a></code> analyses a classic educational test, including classification accuracy and consistency; and <code><a href="articles/epqr-replication.html">vignette("epqr-replication")</a></code> applies the models to a personality test, replicates the 2007 EPQ-R analysis and adds bootstrap intervals and classification indices.</p>
 </div>
 <div class="section level2">
-<h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
-</h2>
-<ul>
-<li>
-<code>betafunctions</code> (2.0.0) provides beta and beta-binomial distributions, moment fitting and classification (Hanson-Brennan, Livingston-Lewis and multinomial) indices, but no conditional SEMs, standard errors or fitted-model objects.</li>
-<li>
-<code>emreliability</code> (1.0.0) provides binomial and compound-binomial conditional SEMs, without true-score distributions.</li>
-<li>
-<code>csemTools</code> (0.2.1) computes conditional SEMs from item responses with several classical test theory methods (binomial, compound binomial, Thorndike, Feldt-Qualls, split-half and others), bootstrap CSEMs, CSEMs for scale scores and comparisons with the overall SEM; it does not fit a true-score distribution, so it has no posterior true-score estimates or classification indices.</li>
-<li>
-<code>strongtrue</code> combines these in fitted-model objects (<code>stst_fit</code>) with <code>print</code>, <code>summary</code>, <code>plot</code>, <code>vcov</code>, <code>confint</code>, <code>anova</code> and <code>simulate</code> methods, CSEM and reliability on scale scores, true-score estimates, classification indices and bootstrap, all derived from one fitted true-score model and usable with frequency tables alone.</li>
-</ul>
-</div>
-<div class="section level2">
 <h2 id="validation">Validation<a class="anchor" aria-label="anchor" href="#validation"></a>
 </h2>
 <p>The test suite reproduces, to the printed precision, the parameters, moments, chi-square statistics and conditional SEMs of the EPQ-R analysis of Gempp and Chesta (2007) for the eight scale-by-sex cases, the scale-score SEM and reliability (seven cases to about 1e-5; Psychoticism in men to 2e-4, where the 2007 integration is itself inexact), the Equating Recipes four-parameter beta binomial fits, and the Hanson-Brennan and Livingston-Lewis examples of the BB-CLASS manual (Brennan, 2004). Tests that rely on data whose redistribution terms are unclear are kept outside the package.</p>

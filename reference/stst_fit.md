@@ -235,9 +235,9 @@ summary(fit_ml)
 #> Parameters:
 #> (std.error is NA for parameters held fixed or if the Hessian is not positive definite)
 #>       estimate std.error      z  Pr(>|z|)
-#> alpha   5.2270    1.9490 2.6820 7.315e-03
-#> beta    3.9930    0.5994 6.6630 2.691e-11
-#> l       0.0338    0.1299 0.2603 7.947e-01
+#> alpha   5.2270    1.9500 2.6810 7.336e-03
+#> beta    3.9930    0.5995 6.6610 2.721e-11
+#> l       0.0338    0.1299 0.2602 7.947e-01
 #> u       1.0000        NA     NA        NA
 #> k       0.0000        NA     NA        NA
 #> 
@@ -262,8 +262,8 @@ summary(fit_ml)
 #>   - Boundary solution: upper limit u = 1; the model was refitted with this value fixed.
 confint(fit_ml)
 #>          2.5 %    97.5 %
-#> alpha 1.407432 9.0469840
-#> beta  2.818523 5.1679409
-#> l     0.000000 0.2883597
+#> alpha 1.406119 9.0483024
+#> beta  2.818236 5.1682293
+#> l     0.000000 0.2884527
 # }
 ```

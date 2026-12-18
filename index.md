@@ -60,26 +60,6 @@ and consistency; and
 applies the models to a personality test, replicates the 2007 EPQ-R
 analysis and adds bootstrap intervals and classification indices.
 
-## Related packages
-
-- `betafunctions` (2.0.0) provides beta and beta-binomial distributions,
-  moment fitting and classification (Hanson-Brennan, Livingston-Lewis
-  and multinomial) indices, but no conditional SEMs, standard errors or
-  fitted-model objects.
-- `emreliability` (1.0.0) provides binomial and compound-binomial
-  conditional SEMs, without true-score distributions.
-- `csemTools` (0.2.1) computes conditional SEMs from item responses with
-  several classical test theory methods (binomial, compound binomial,
-  Thorndike, Feldt-Qualls, split-half and others), bootstrap CSEMs,
-  CSEMs for scale scores and comparisons with the overall SEM; it does
-  not fit a true-score distribution, so it has no posterior true-score
-  estimates or classification indices.
-- `strongtrue` combines these in fitted-model objects (`stst_fit`) with
-  `print`, `summary`, `plot`, `vcov`, `confint`, `anova` and `simulate`
-  methods, CSEM and reliability on scale scores, true-score estimates,
-  classification indices and bootstrap, all derived from one fitted
-  true-score model and usable with frequency tables alone.
-
 ## Validation
 
 The test suite reproduces, to the printed precision, the parameters,

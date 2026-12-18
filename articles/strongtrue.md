@@ -288,10 +288,10 @@ summary(f4)
 #> Parameters:
 #> (std.error is NA for parameters held fixed or if the Hessian is not positive definite)
 #>       estimate std.error      z   Pr(>|z|)
-#> alpha    1.860   0.70740  2.629  8.569e-03
-#> beta     1.277   0.44400  2.876  4.024e-03
-#> l        0.261   0.05973  4.369  1.247e-05
-#> u        0.856   0.03256 26.290 2.719e-152
+#> alpha    1.860   0.70740  2.629  8.571e-03
+#> beta     1.277   0.44400  2.876  4.025e-03
+#> l        0.261   0.05973  4.369  1.248e-05
+#> u        0.856   0.03256 26.290 2.765e-152
 #> k        0.000        NA     NA         NA
 #> 
 #> Moments (true mean and sd on the raw-score scale):
@@ -312,10 +312,10 @@ summary(f4)
 #> LR      29.88 19 0.05330
 confint(f4)
 #>           2.5 %    97.5 %
-#> alpha 0.4731077 3.2459261
-#> beta  0.4068660 2.1473776
-#> l     0.1439037 0.3780471
-#> u     0.7921622 0.9198084
+#> alpha 0.4730604 3.2459734
+#> beta  0.4068378 2.1474058
+#> l     0.1439004 0.3780504
+#> u     0.7921607 0.9198099
 ```
 
 ### Lord’s k is weakly identified
