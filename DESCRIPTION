@@ -9,7 +9,7 @@ Description: Fits strong true score models for number-correct test scores:
     the two- and four-parameter beta binomial and the four-parameter beta
     compound binomial model with Lord's two-term approximation, estimated by
     the method of moments (Hanson, 1991)
-    <https://act.org/content/dam/act/unsecured/documents/ACT_RR91-05.pdf>
+    <https://www.act.org/content/dam/act/unsecured/documents/ACT_RR91-05.pdf>
     or by maximum likelihood. From a fitted model it derives the true-score
     and observed-score distributions, goodness of fit, conditional standard
     errors of measurement and reliability on raw and transformed scales,
@@ -20,6 +20,7 @@ License: GPL-3
 URL: https://github.com/rgempp/strongtrue, https://gempp.cl/strongtrue/
 BugReports: https://github.com/rgempp/strongtrue/issues
 Encoding: UTF-8
+Language: en-GB
 Depends: R (>= 4.1.0)
 Imports: graphics, stats
 Suggests: equate, knitr, rmarkdown, testthat (>= 3.0.0)
